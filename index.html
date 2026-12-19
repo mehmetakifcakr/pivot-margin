@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pivot Margin · Four-bar tolerance lab</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap nav"><strong><svg width="35" height="30" viewBox="0 0 35 30" aria-hidden="true"><path d="M5 24L12 5L29 10L24 24" fill="none" stroke="#007c70" stroke-width="5" stroke-linejoin="round"/><circle cx="5" cy="24" r="4"/><circle cx="24" cy="24" r="4"/></svg>Pivot Margin</strong><a href="https://github.com/mehmetakifcakr/pivot-margin">Source on GitHub ↗</a></div></header>
+<main class="wrap">
+<div class="intro"><div><small>MECHANISM LAB &nbsp; / &nbsp; FOUR-BAR</small>
+<h1>Will it make a full turn?</h1>
+<p>See which manufacturing tolerances can stop the crank.</p></div>
+<div class="actions"><button id="share">Copy link</button><button id="csv">Export CSV ↓</button></div></div>
+<div id="notice" role="status"></div>
+<div class="layout">
+<aside>
+<label for="example">Design</label>
+<select id="example"><option>Near miss</option><option>Folding limit</option><option>Wide margin</option><option disabled>Custom</option></select>
+<div class="fields" id="inputs"><span>Link</span><span>Length</span><span>± Tol.</span></div>
+<p class="hint">Pin to pin, in millimetres. Each link can vary independently.</p>
+<div id="error" role="alert"></div>
+<section id="report">
+<div class="metrics"><div>Nominal minimum<b id="nom"></b></div><div>Worst minimum<b id="min"></b></div></div>
+<div id="verdict"></div>
+<button id="inspect" class="primary"></button>
+<div class="repair"><small>COUPLER REDESIGN</small><p id="interval"></p><button id="apply"></button><button id="undo" hidden>Undo change</button></div>
+</section>
+</aside>
+<section id="viewer">
+<div class="panel">
+<div class="toolbar"><div class="seg"><button id="nominal">Nominal</button><button id="worst">Worst at angle</button></div><button id="flip">Flip assembly</button></div>
+<div id="mechanism"></div>
+<div class="controls"><button id="play" aria-label="Play sweep">▶</button><input type="range" id="angle" min="0" max="360" value="52" aria-label="Crank angle in degrees"><output id="degrees" for="angle"></output></div>
+</div>
+<div class="panel plot"><div class="legend"><b>Closure margin · mm</b><span><i></i>Nominal &nbsp; <i></i>Worst</span></div>
+<div id="chart"></div>
+<p id="readout"></p></div>
+</section></div>
+<details><summary>How to read the results</summary>
+<p>A and D are fixed. AB is the crank, BC the coupler, CD the rocker. The two moving circles must intersect. A positive margin gives two intersections, zero means tangency or coincident centres, and a negative margin leaves a gap.</p>
+<p>The worst-at-angle view picks a limiting set of dimensions at each angle. It can change parts during a sweep. The dashed path shows the rocker tip for the dimensions currently drawn. The plot samples every degree. The full-turn result uses continuous bounds at 0° and 180°.</p>
+<p>The suggested coupler length maximizes the smaller geometric margin within the allowed input range, rounded to 0.01 mm. It can change the output motion. Check travel, loads, joint clearance and interference separately.</p>
+<a href="https://github.com/mehmetakifcakr/pivot-margin#model">Read the equations and limits ↗</a></details>
+<footer>Planar geometry only · Rigid links and ideal pin joints · No hardware control</footer>
+</main></body></html>
