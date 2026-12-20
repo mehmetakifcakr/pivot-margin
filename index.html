@@ -26,7 +26,13 @@
 <div class="metrics"><div>Nominal minimum<b id="nom"></b></div><div>Worst minimum<b id="min"></b></div></div>
 <div id="verdict"></div>
 <button id="inspect" class="primary"></button>
-<div class="repair"><small>COUPLER REDESIGN</small><p id="interval"></p><button id="apply"></button><button id="undo" hidden>Undo change</button></div>
+<div class="repair"><small>COUPLER REDESIGN</small><p id="interval"></p><button id="apply"></button></div>
+<div class="repair" id="budget" hidden>
+<small>KEEP LINK LENGTHS</small>
+<p id="budgetNote"></p>
+<button id="tighten"></button>
+</div>
+<button id="undo" hidden>Undo change</button>
 </section>
 </aside>
 <section id="viewer">
@@ -43,6 +49,7 @@
 <p>A and D are fixed. AB is the crank, BC the coupler, CD the rocker. The two moving circles must intersect. A positive margin gives two intersections, zero means tangency or coincident centres, and a negative margin leaves a gap.</p>
 <p>The worst-at-angle view picks a limiting set of dimensions at each angle. It can change parts during a sweep. The dashed path shows the rocker tip for the dimensions currently drawn. The plot samples every degree. The full-turn result uses continuous bounds at 0° and 180°.</p>
 <p>The suggested coupler length maximizes the smaller geometric margin within the allowed input range, rounded to 0.01 mm. It can change the output motion. Check travel, loads, joint clearance and interference separately.</p>
+<p>When the nominal design can turn but tolerances allow a gap or a singularity, the lab also checks tighter tolerances. The common cap only reduces values above it. A small positive geometric margin may still be impractical to manufacture.</p>
 <a href="https://github.com/mehmetakifcakr/pivot-margin#model">Read the equations and limits ↗</a></details>
 <footer>Planar geometry only · Rigid links and ideal pin joints · No hardware control</footer>
 </main></body></html>

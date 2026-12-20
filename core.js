@@ -59,6 +59,31 @@ export function analyze(p) {
   return {nominal, worst, reach, fold, low, high, fix};
 }
 
+// Largest common cap on the 0.01 mm grid. A smaller cap can only
+// remove possible assemblies, so feasibility is monotone.
+export function tolerancePlan(p) {
+  const {nominal, worst} = analyze(p);
+  if (nominal <= EPS || worst.margin > EPS) return null;
+
+  function capped(cap) {
+    const model = {...p};
+    for (const k of keys) model['t'+k] = Math.min(p['t'+k], cap);
+    return model;
+  }
+
+  let pass = 0;
+  let fail = Math.ceil(100 * Math.max(...keys.map(k => p['t'+k])));
+  while (fail - pass > 1) {
+    const step = Math.floor((pass + fail) / 2);
+    if (analyze(capped(step / 100)).worst.margin > EPS) pass = step;
+    else fail = step;
+  }
+  if (pass === 0) return null;
+  const cap = pass / 100;
+  const model = capped(cap);
+  return {cap, model, margin:analyze(model).worst.margin};
+}
+
 export function pose({g,a,b,c}, angle, branch=1) {
   const x = a*Math.cos(radians(angle)), y = a*Math.sin(radians(angle));
   const d = Math.hypot(g-x,y);

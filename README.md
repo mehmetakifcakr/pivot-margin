@@ -17,6 +17,14 @@
 
 The worst-at-angle view can select different dimensions at each angle. Each row represents one possible assembly. Use nominal mode with fixed dimensions to follow one physical build. A copied URL includes your dimensions, angle, branch and view. Computation runs locally in the browser.
 
+## When link lengths are fixed
+
+In **Near miss**, choose **Try ±0.24 mm cap** under **Keep link lengths**. The nominal minimum stays at +1 mm. The worst minimum rises from −1 mm to **+0.04 mm**. Select **Undo change** to restore all four original tolerances.
+
+The tool finds the largest common cap in 0.01 mm steps that leaves more than 1e-8 mm of margin. It replaces each tolerance with the smaller of its current value and the cap. A smaller cap restricts the set of possible assemblies, so binary search can find the boundary. For this example, four tolerances of ±0.25 mm consume the entire 1 mm reserve and leave the linkage singular at 180°.
+
+If the nominal design already fails, tightening symmetric tolerances cannot remove that design from the allowed set. If the smallest positive step fails, the tool reports the resolution limit. The cap is a geometric comparison only. Check manufacturing capability and the required working clearance separately.
+
 ## Model
 
 Let **g** be the fixed span AD, **a** the crank AB, **b** the coupler BC and **c** the rocker CD. The angle is measured counterclockwise from AD. All dimensions are positive, independent closed intervals in millimetres.

@@ -1,4 +1,4 @@
-import {keys, presets, analyze, extremes, sweep, EPS} from './core.js';
+import {keys, presets, analyze, tolerancePlan, extremes, sweep, EPS} from './core.js';
 import {drawing, chart, mm} from './drawing.js';
 
 const el = id => document.getElementById(id);
@@ -6,7 +6,8 @@ const params = new URLSearchParams(location.search);
 let p = {...presets['Near miss']};
 let mode = params.get('view') === 'worst' ? 'worst' : 'nominal';
 let branch = params.get('branch') === '-1' ? -1 : 1;
-let result, rows, previous, timer;
+let result, rows, plan, timer;
+const historyStack = [];
 const names = ['Ground','Crank','Coupler','Rocker'];
 if (params.has('angle')) el('angle').value = params.get('angle');
 for (const [i,k] of keys.entries()) {
@@ -24,7 +25,7 @@ for (const [i,k] of keys.entries()) {
     el('inputs').append(input);
     if (params.has(key)) p[key] = Number(params.get(key));
     input.oninput = () => {
-      previous = null;
+      historyStack.length = 0;
       p[key] = input.valueAsNumber;
       update();
     };
@@ -79,7 +80,19 @@ function update() {
     'Changing the coupler alone cannot provide a positive margin. Try a shorter crank or tighter tolerances.';
   el('apply').hidden = fix===null || Math.abs(fix-p.b)<EPS;
   el('apply').textContent = 'Try '+fix+' mm coupler';
-  el('undo').hidden = previous === null || previous === undefined;
+  el('budget').hidden = worst.margin > EPS;
+  plan = tolerancePlan(p);
+  el('tighten').hidden = !plan;
+  if (plan) {
+    el('budgetNote').textContent = 'Cap tolerances at ±'+plan.cap+
+      ' mm for a worst margin of +'+mm(plan.margin)+' mm. Tighter values stay unchanged.';
+    el('tighten').textContent = 'Try ±'+plan.cap+' mm cap';
+  } else {
+    el('budgetNote').textContent = nominal <= EPS ?
+      'Even the nominal design has no positive margin. Change the link lengths first.' :
+      'No positive cap works in 0.01 mm steps. Try finer tolerances or change the link lengths.';
+  }
+  el('undo').hidden = historyStack.length === 0;
   frame();
 }
 
@@ -89,7 +102,7 @@ function loadDesign(model) {
   update();
 }
 el('example').onchange = e => {
-  previous = null;
+  historyStack.length = 0;
   mode = 'nominal';
   el('angle').value = 52;
   loadDesign(presets[e.target.value]);
@@ -101,15 +114,13 @@ el('inspect').onclick = () => {
   frame();
   el('viewer').scrollIntoView({block:'nearest'});
 };
-el('apply').onclick = () => {
-  previous = p.b;
-  loadDesign({...p,b:result.fix});
-};
-el('undo').onclick = () => {
-  const b = previous;
-  previous = null;
-  loadDesign({...p,b});
-};
+function tryDesign(model) {
+  historyStack.push({...p});
+  loadDesign(model);
+}
+el('apply').onclick = () => tryDesign({...p,b:result.fix});
+el('tighten').onclick = () => tryDesign(plan.model);
+el('undo').onclick = () => loadDesign(historyStack.pop());
 for (const id of ['nominal','worst']) el(id).onclick = () => { mode=id; frame(); };
 el('flip').onclick = () => { branch *= -1; frame(); };
 el('angle').oninput = () => { stop(); frame(); };

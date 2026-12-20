@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {analyze, extremes, pose, sweep, presets, keys} from './core.js';
+import {analyze, tolerancePlan, EPS, extremes, pose, sweep, presets, keys} from './core.js';
 import {drawing, chart} from './drawing.js';
 
 const demo = presets['Near miss'];
@@ -13,6 +13,46 @@ test('a nominally rotating crank can fail at extension', () => {
   const q = pose(r.worst,180);
   close(distance(q.tipB,q.tipD),1);
   close(analyze({...demo,b:r.fix}).worst.margin,24);
+});
+
+test('cap keeps the original geometry and avoids a singular endpoint', () => {
+  const p = Object.freeze({...demo});
+  const {cap,model,margin} = tolerancePlan(p);
+  assert.equal(cap,0.24);
+  close(margin,0.04);
+  assert.deepEqual(model,{...demo,tg:0.24,ta:0.24,tb:0.24,tc:0.24});
+  close(analyze({...demo,tg:0.25,ta:0.25,tb:0.25,tc:0.25}).worst.margin,0);
+  assert.equal(tolerancePlan(model),null);
+});
+
+test('a common cap never loosens tight or exact dimensions', () => {
+  const p = {...presets['Folding limit'], tg:0, ta:0.1};
+  const {cap,model,margin} = tolerancePlan(p);
+  assert.equal(cap,0.44);
+  assert.deepEqual(model,{...p,tb:0.44,tc:0.44});
+  close(margin,0.02);
+});
+
+test('skip already passing, nominally impossible and sub-grid cases', () => {
+  for (const p of [presets['Wide margin'],{...demo,b:93},{...demo,b:94},
+                   {...demo,b:94.04},{...demo,g:35,b:61}]) {
+    assert.equal(tolerancePlan(p),null);
+  }
+});
+
+test('threshold matches an exhaustive search across unequal tolerance budgets', () => {
+  for (const base of [demo, presets['Folding limit']]) {
+    for (let i=0;i<21;i++) {
+      const p = {...base,tg:i/20,ta:0.7,tb:0.35,tc:0.2};
+      let best = null;
+      for (let s=1;s<=100;s++) {
+        const candidate = {...p};
+        for (const k of keys) candidate['t'+k] = Math.min(s/100,p['t'+k]);
+        if (analyze(candidate).worst.margin > EPS) best = s/100;
+      }
+      assert.equal(tolerancePlan(p).cap,best);
+    }
+  }
 });
 
 test('folding failure has a reproducible witness', () => {
